@@ -19,6 +19,14 @@ const request = async (endpoint, options = {}) => {
   }
   return response.json();
 };
+const perfQuery = (arg) => {
+  const f = typeof arg === 'string' ? { period: arg } : (arg || {});
+  const p = new URLSearchParams();
+  if (f.from) { p.set('from', f.from); if (f.to) p.set('to', f.to); }
+  else p.set('period', String(f.period || 'today').toLowerCase());
+  return p.toString();
+};
+
 export const telecallerService = {
   getAll: () => request('/telecallers'),
   getById: (id) => request(`/telecallers/${id}`),
@@ -52,4 +60,14 @@ export const telecallerService = {
   toggleStatus: (id) => request(`/telecallers/${id}/toggle-status`, {
     method: 'PATCH',
   }),
+
+  // Real call performance from the calls collection (Indian time).
+  // arg = 'today' | 'week' | 'month' | 'year'   or   { period } | { from: 'yyyy-MM-dd', to: 'yyyy-MM-dd' }
+  // A picked date / range (from, to) wins over the period. Week starts on Monday.
+  getCallPerformance: (id, filter = 'today') =>
+    request(`/telecallers/${encodeURIComponent(id)}/call-performance?${perfQuery(filter)}`),
+
+  getAllCallPerformance: (filter = 'today') =>
+    request(`/telecallers/call-performance?${perfQuery(filter)}`),
 };
+

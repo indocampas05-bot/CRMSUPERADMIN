@@ -9,6 +9,8 @@ import {
   FiUserCheck, FiClock, FiBarChart2
 } from "react-icons/fi";
 import { dashboardService } from "../../services/dashboardService";
+import { callStatsService } from "../../services/callStatsService";
+import CallPeriodStats from "../../components/PeriodFilter/CallPeriodStats";
 import "./Dashboard.css";
 
 const money = value =>
@@ -17,6 +19,8 @@ const money = value =>
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(Number(value || 0));
+
+const fetchAllCallStats = (filter) => callStatsService.getAllStats(filter);
 
 const Dashboard = ({ onNavigate }) => {
   const [data, setData] = useState(null);
@@ -49,14 +53,13 @@ const Dashboard = ({ onNavigate }) => {
 
   const cards = useMemo(() => [
     { label: "Total Leads", value: summary.totalLeads ?? 0, icon: <FiUsers />, page: "leads", color: "#2563eb", bg: "#eff6ff" },
-    { label: "Total Calls", value: summary.callsMade ?? 0, icon: <FiPhoneCall />, page: "callpanel", color: "#7b1113", bg: "#fdf2f2" },
-    { label: "Connected Calls", value: summary.connectedCalls ?? 0, icon: <FiCheckCircle />, page: "reports", color: "#16a34a", bg: "#f0fdf4" },
-    { label: "Follow-ups", value: summary.followUps ?? 0, icon: <FiRefreshCw />, page: "followups", color: "#d97706", bg: "#fffbeb" },
-    { label: "Converted Clients", value: summary.clientsConverted ?? 0, icon: <FiTrendingUp />, page: "clients", color: "#7c3aed", bg: "#f5f3ff" },
+    { label: "Total Calls (All Time)", value: summary.callsMade ?? 0, icon: <FiPhoneCall />, color: "#7b1113", bg: "#fdf2f2" },
+    { label: "Connected Calls (All Time)", value: summary.connectedCalls ?? 0, icon: <FiCheckCircle />, page: "reports", color: "#16a34a", bg: "#f0fdf4" },
+    { label: "Follow-ups", value: summary.followUps ?? 0, icon: <FiRefreshCw />,  color: "#d97706", bg: "#fffbeb" },
+    { label: "Converted Clients", value: summary.clientsConverted ?? 0, icon: <FiTrendingUp />, color: "#7c3aed", bg: "#f5f3ff" },
     { label: "Payments Collected", value: money(summary.paymentsCollected), icon: <FiDollarSign />, page: "payments", color: "#059669", bg: "#ecfdf5" },
     { label: "Quotations", value: summary.quotations ?? 0, icon: <FiFileText />, page: "quotations", color: "#db2777", bg: "#fdf2f8" },
-    { label: "Conversion Rate", value: `${summary.conversionRate ?? 0}%`, icon: <FiActivity />, page: "reports", color: "#0891b2", bg: "#ecfeff" },
-  ], [summary]);
+    ], [summary]);
 
   if (loading) {
     return <div className="role-dashboard db-loading">Loading live dashboard data...</div>;
@@ -90,6 +93,8 @@ const Dashboard = ({ onNavigate }) => {
       </div>
 
       {error && <div className="db-error">{error}</div>}
+
+      <CallPeriodStats title="Call Performance (All Telecallers)" fetchStats={fetchAllCallStats} />
 
       <div className="db-summary-grid">
         {cards.map(card => (
@@ -224,3 +229,4 @@ const Dashboard = ({ onNavigate }) => {
 };
 
 export default Dashboard;
+

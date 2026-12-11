@@ -120,6 +120,7 @@ const adminMenuItems = [
 
 // Super Admin Menu Items with Sub-Menus
 const superAdminMenuItems = [
+  { icon: <FiPhone />, label: "Call Recordings", id: "callrecordings" },
   { 
     icon: <FiShield />, 
     label: "Super Admin Dashboard", 
@@ -177,7 +178,7 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
   useEffect(() => {
     if (settingsItem) {
       const isSubActive = settingsItem.subItems?.some(sub => activePage === sub.id);
-      
+
       // If a sub-item is active, expand the settings menu
       if (isSubActive) {
         setExpandedMenus(prev => ({
@@ -255,7 +256,7 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
           <span className="logo-text">INDOCRM</span>
         )}
       </div>
-      
+
       <nav className="sidebar-nav">
         {menuItems.map((item) => {
           const isActive = isMenuActive(item);
@@ -331,3 +332,4 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
 };
 
 export default Sidebar;
+

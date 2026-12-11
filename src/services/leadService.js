@@ -74,6 +74,11 @@ export const leadService = {
   // Super admin: every follow-up (lead with a next follow-up date) of one telecaller.
   getTelecallerFollowUps: (username) =>
     apiCall(`/leads/followups/telecaller/${encodeURIComponent(username)}`),
+  updatePhoneNumbers: (id, phoneNumbers) => apiCall(
+    `/leads/${encodeURIComponent(id)}/phone-numbers`,
+    { method: 'PUT', body: JSON.stringify({ phoneNumbers }) }
+  ),
+
 };
 export const authService = {
   login: (username, password) => apiCall('/auth/login', {

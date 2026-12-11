@@ -1,0 +1,12 @@
+.cr-recordings{padding:24px;color:#17253a}
+.cr-head,.cr-filters,.cr-pagination{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cr-head{justify-content:space-between}.cr-head h1{margin:0 0 5px;font-size:25px}.cr-head p{margin:0;color:#64748b}
+.cr-filters label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.cr-recordings input,.cr-recordings select,.cr-recordings button{padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:inherit}
+.cr-recordings button{cursor:pointer}.cr-recordings button:disabled{opacity:.4;cursor:default}
+.cr-table{overflow:auto;background:white;border:1px solid #e2e8f0;border-radius:8px}
+.cr-table table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+.cr-table th,.cr-table td{padding:12px;text-align:left;border-bottom:1px solid #e2e8f0}
+.cr-table th{background:#f1f5f9}.cr-table p{padding:12px}
+.cr-player{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:12px;background:#f1f5f9;border-radius:8px}
+.cr-error{color:#b91c1c}.cr-pagination{margin-top:16px;justify-content:flex-end}

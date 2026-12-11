@@ -10,7 +10,7 @@ export const CATEGORIES = [
   'Insurance', 'Tours & Travels', 'Finance', 'Retail', 'Healthcare',
 ];
 
-export const ROLES = ['Telecaller', 'Senior Telecaller', 'Team Lead'];
+export const ROLES = ['Telecaller', 'Senior Telecaller', 'Team Lead', 'Marketing Executive', 'Sales Manager'];
 
 export const QUOTATION_ACCESS = ['No', 'View', 'Create & Edit'];
 export const PAYMENT_ACCESS = ['No', 'View Only', 'Yes'];

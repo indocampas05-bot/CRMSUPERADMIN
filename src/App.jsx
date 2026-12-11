@@ -13,6 +13,7 @@ import Quotations from './pages/Quotations/Quotations';
 import Agreements from './pages/Agreements/Agreements';
 import Settings from './pages/Settings/Settings';
 import CallPanel from './pages/CallPanel/CallPanel';
+import CallRecordings from './pages/CallRecordings/CallRecordings';
 import Calendar from './pages/Calendar/Calendar';
 import Telecallers from './pages/Telecallers/Telecallers';
 import Help from './pages/Help/Help';
@@ -27,7 +28,8 @@ import AttendanceAdmin from './pages/AttendanceAdmin/AttendanceAdmin';
 
 // Main App Content with Auth
 const AppContent = () => {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
+  const isSuperAdmin = ["SUPER_ADMIN", "ROLE_SUPER_ADMIN"].includes(user?.role);
   const [activePage, setActivePage] = useState("dashboard");
   const [navigationState, setNavigationState] = useState(null);
 
@@ -48,6 +50,7 @@ const AppContent = () => {
   const renderPage = () => {
     const pageMap = {
       dashboard:  <Dashboard />,
+      callrecordings: isSuperAdmin ? <CallRecordings /> : <Dashboard />,
       leads:      <Leads onNavigate={handleNavigate} />,
       callpanel:  <CallPanel onNavigate={handleNavigate} navigationState={navigationState} />,
       clients:    <Clients />,
@@ -107,5 +110,6 @@ const App = () => {
 };
 
 export default App;
+
 
 

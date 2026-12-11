@@ -33,6 +33,7 @@ const PERIODS = [
   { value: "TODAY", label: "Today" },
   { value: "WEEK", label: "This Week" },
   { value: "MONTH", label: "This Month" },
+  { value: "YEAR", label: "This Year" },
   { value: "ALL", label: "All Time" },
 ];
 
@@ -134,6 +135,11 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 const ReportView = ({ admin = true }) => {
   const [period, setPeriod] = useState("MONTH");
+  // optional picked date / range (Indian time). When "from" is set it wins over the period.
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const filter = { period, from, to };
+  const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const [report, setReport] = useState(null);
   const [telecallers, setTelecallers] = useState([]);
   const [selectedUsername, setSelectedUsername] = useState("");
@@ -150,8 +156,8 @@ const ReportView = ({ admin = true }) => {
     try {
       if (admin) {
         const [overall, rows] = await Promise.all([
-          reportService.getOverallReport(period),
-          reportService.getTelecallerReports(period),
+          reportService.getOverallReport(filter),
+          reportService.getTelecallerReports(filter),
         ]);
 
         setReport(overall);
@@ -163,7 +169,7 @@ const ReportView = ({ admin = true }) => {
         setSelectedReport(null);
       } else {
         const myReport =
-          await reportService.getMyReport(period);
+          await reportService.getMyReport(filter);
 
         setReport(myReport);
       }
@@ -178,7 +184,7 @@ const ReportView = ({ admin = true }) => {
 
   useEffect(() => {
     load();
-  }, [period]);
+  }, [period, from, to]);
 
   const openTelecaller = async (username) => {
     if (!username) {
@@ -196,7 +202,7 @@ const ReportView = ({ admin = true }) => {
       const detail =
         await reportService.getTelecallerReport(
           username,
-          period
+          filter
         );
 
       setSelectedReport(detail);
@@ -483,6 +489,34 @@ const ReportView = ({ admin = true }) => {
               </option>
             ))}
           </select>
+
+          <input
+            type="date"
+            className="rp-select"
+            max={todayStr}
+            value={from}
+            title="Pick a date (or the start of a range)"
+            onChange={e => {
+              const v = e.target.value;
+              setFrom(v);
+              if (!v || (to && to < v)) setTo("");
+            }}
+          />
+          <input
+            type="date"
+            className="rp-select"
+            max={todayStr}
+            min={from || undefined}
+            value={to}
+            disabled={!from}
+            title="End date (optional)"
+            onChange={e => setTo(e.target.value)}
+          />
+          {from && (
+            <button className="rp-btn rp-btn-outline" onClick={() => { setFrom(""); setTo(""); }}>
+              Clear date
+            </button>
+          )}
 
           <button
             className="rp-btn rp-btn-outline"
@@ -1070,3 +1104,4 @@ const ReportView = ({ admin = true }) => {
 export default function Reports() {
   return <ReportView admin />;
 }
+

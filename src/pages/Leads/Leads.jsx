@@ -1378,7 +1378,7 @@ const DistrictView = ({ districtName, districtObj, employees, onBack, onDistrict
   <table
     className="leads-table"
     style={{
-      minWidth: Math.max(900, (columns.length + 2) * 150),
+      minWidth: Math.max(900, (columns.length + 3) * 150),
       tableLayout: 'auto',
     }}
   >
@@ -1408,6 +1408,7 @@ const DistrictView = ({ districtName, districtObj, employees, onBack, onDistrict
           );
         })}
 
+        <th>Phone Numbers</th>
         <th className="actions-col">Actions</th>
       </tr>
     </thead>
@@ -1415,13 +1416,13 @@ const DistrictView = ({ districtName, districtObj, employees, onBack, onDistrict
     <tbody>
       {loadingLeads ? (
         <tr>
-          <td colSpan={columns.length + 2} className="empty-row">
+          <td colSpan={columns.length + 3} className="empty-row">
             Loading leads...
           </td>
         </tr>
       ) : paginated.length === 0 ? (
         <tr>
-          <td colSpan={columns.length + 2} className="empty-row">
+          <td colSpan={columns.length + 3} className="empty-row">
             No leads found. Try uploading an Excel file or adjusting filters.
           </td>
         </tr>
@@ -1464,6 +1465,11 @@ const DistrictView = ({ districtName, districtObj, employees, onBack, onDistrict
                 );
               })}
 
+              <td>
+                <div className="dyn-cell-content" title={[lead.mobile, lead.phoneNumber, ...(lead.additionalMobiles || [])].filter(Boolean).join(', ')}>
+                  {[lead.mobile, lead.phoneNumber, ...(lead.additionalMobiles || [])].filter(Boolean).join(' · ') || '-'}
+                </div>
+              </td>
               <td>
                 <div className="action-group">
                   <button

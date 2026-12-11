@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './CallPanel.css';
+import { callStatsService } from '../../services/callStatsService';
 import {
   Search,
   Phone,
@@ -549,7 +550,7 @@ const OutcomeModal = ({ lead, onClose, onSave }) => {
   );
 };
 
-const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scanning-unused-dash.ngrok-free.dev' }) => {
+const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://crmbackend-5d2o.onrender.com' }) => {
   const [queue, setQueue] = useState(INITIAL_QUEUE);
   const [activeLead, setActiveLead] = useState(INITIAL_QUEUE[0]);
   const [callState, setCallState] = useState('idle');
@@ -577,7 +578,7 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
   const [assignedTo, setAssignedTo] = useState(INITIAL_QUEUE[0].assigned);
   const [idleCountdown, setIdleCountdown] = useState(null);
   const [reminders, setReminders] = useState([]);
-  const [todaySummary, setTodaySummary] = useState({ total:120, answered:65, notAnswered:35, interested:20, notInterested:10, callBack:15, talkSecs:20720 });
+  const [todaySummary, setTodaySummary] = useState({ total:0, answered:0, notAnswered:0, interested:0, notInterested:0, callBack:0, talkSecs:0 });
 
   const [bluetoothConnected, setBluetoothConnected] = useState(false);
   const [bluetoothDevice, setBluetoothDevice] = useState(null);
@@ -657,13 +658,30 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
     return () => clearInterval(timerRef.current);
   }, [callState]);
 
-  // ── Update Talk Time Summary ───────
+  // ── Today's numbers (all telecallers) come from the server - same counting as every other screen ──
   useEffect(() => {
-    if (callState === 'connected') {
-      const id = setInterval(() => setTodaySummary(s => ({ ...s, talkSecs: s.talkSecs + 1 })), 1000);
-      return () => clearInterval(id);
-    }
-  }, [callState]);
+    let stopped = false;
+    const load = async () => {
+      try {
+        const s = await callStatsService.getAllStats({ period: 'today' });
+        if (stopped || !s) return;
+        setTodaySummary({
+          total: Number(s.totalCalls || 0),
+          answered: Number(s.answered || 0),
+          notAnswered: Number(s.notAnswered || 0),
+          interested: Number(s.interested || 0),
+          notInterested: Number(s.notInterested || 0),
+          callBack: Number(s.callBack || 0),
+          talkSecs: Number(s.talkSecs || 0),
+        });
+      } catch (e) {
+        console.warn('Could not load today\'s call numbers:', e);
+      }
+    };
+    load();
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 30000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, []);
 
   // ── Idle Auto-Next Countdown-------
   useEffect(() => {
@@ -836,7 +854,7 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
         }, 2000);
       }
 
-      setTodaySummary(s => ({ ...s, total: s.total + 1 }));
+      // today's numbers are refreshed from the server (no local guessing)
       
     } catch (error) {
       showToast(`Call failed: ${error.message}`, 'error');
@@ -892,13 +910,6 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
       notes: notes || '',
     };
     setCallHistory(h => [rec, ...h]);
-    setTodaySummary(s => {
-      const update = { answered: s.answered + 1 };
-      if      (outcome === 'Interested')     update.interested    = s.interested + 1;
-      else if (outcome === 'Not Interested') update.notInterested = s.notInterested + 1;
-      else if (outcome === 'Call Back')      update.callBack      = s.callBack + 1;
-      return { ...s, ...update };
-    });
     setQueue(q => q.map(l => l.id === activeLead.id ? { ...l, status: outcome, prevNotes: notes || l.prevNotes } : l));
     setCallState('idle');
     setCallInProgress(false);
@@ -1161,8 +1172,8 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
           <div className="target-box">
             <div className="target-title">Today's Target</div>
             <div className="target-row"><span>Calls</span><span className="target-val">{todaySummary.answered} / {todaySummary.total}</span></div>
-            <div className="target-bar-bg"><div className="target-bar-fill" style={{width:`${Math.min(100,Math.round(todaySummary.answered/todaySummary.total*100))}%`}}></div></div>
-            <div className="target-pct">{Math.min(100,Math.round(todaySummary.answered/todaySummary.total*100))}%</div>
+            <div className="target-bar-bg"><div className="target-bar-fill" style={{width:`${todaySummary.total ? Math.min(100,Math.round(todaySummary.answered/todaySummary.total*100)) : 0}%`}}></div></div>
+            <div className="target-pct">{todaySummary.total ? Math.min(100,Math.round(todaySummary.answered/todaySummary.total*100)) : 0}%</div>
           </div>
         </div>
 
@@ -1475,3 +1486,4 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://scannin
 };
 
 export default CallPanel;
+

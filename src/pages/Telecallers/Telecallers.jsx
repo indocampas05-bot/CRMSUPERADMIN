@@ -48,6 +48,7 @@ import { telecallerService } from '../../services/telecallerService';
 import { superAdminService } from '../../services/superAdminService';
 import TelecallerPortal from './TelecallerPortal';
 import TelecallerPerformanceDetails from './TelecallerPerformanceDetails';
+import TelecallerCallPerformance from './TelecallerCallPerformance';
 import TelecallerFollowUps from './TelecallerFollowUps';
 import WorkTimings from './WorkTimings';
 import AddTelecaller from './AddTelecaller';
@@ -91,6 +92,7 @@ const Telecallers = () => {
   const [editingTelecaller, setEditingTelecaller] = useState(null);
   const [portalTelecaller, setPortalTelecaller] = useState(null);
   const [followUpTelecaller, setFollowUpTelecaller] = useState(null);
+  const [performanceTelecaller, setPerformanceTelecaller] = useState(null);
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const [selectedDistrict, setSelectedDistrict] = useState('All');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -450,7 +452,7 @@ const Telecallers = () => {
         <>
           {/* Performance Details Section */}
           {showPerformance && (
-            <TelecallerPerformanceDetails telecallers={telecallers} />
+            <TelecallerPerformanceDetails onViewTelecaller={setPerformanceTelecaller} />
           )}
 
           {/* Search and Filters */}
@@ -575,6 +577,9 @@ const Telecallers = () => {
                     <button className="tc-action-btn view-btn" onClick={() => setPortalTelecaller(t)}>
                       <FiEye /> View
                     </button>
+                    <button className="tc-action-btn view-btn" onClick={() => setPerformanceTelecaller(t)}>
+                      <FiBarChart2 /> Performance
+                    </button>
                     <button className="tc-action-btn view-btn" onClick={() => setFollowUpTelecaller(t)}>
                       <FiClock /> Follow-ups
                     </button>
@@ -658,6 +663,15 @@ const Telecallers = () => {
         <TelecallerPortal
           telecaller={portalTelecaller}
           onClose={() => setPortalTelecaller(null)}
+        />
+      )}
+
+      {/* Individual Call Performance Modal (key resets it per telecaller) */}
+      {performanceTelecaller && (
+        <TelecallerCallPerformance
+          key={performanceTelecaller.id}
+          telecaller={performanceTelecaller}
+          onClose={() => setPerformanceTelecaller(null)}
         />
       )}
 
