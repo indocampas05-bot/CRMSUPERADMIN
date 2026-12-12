@@ -29,7 +29,7 @@ const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
 
 const TelecallerCallPerformance = ({ telecaller, onClose }) => {
   const [filter, setFilter] = useState(DEFAULT_FILTER); // { period } or { from, to }
-  const expectedPeriod = filter.from ? 'custom' : filter.period;
+  const expectedPeriod = filter.from ? 'custom' : String(filter.period || 'today').toLowerCase();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -45,7 +45,7 @@ const TelecallerCallPerformance = ({ telecaller, onClose }) => {
       const res = await telecallerService.getCallPerformance(telecaller.id, filter);
       // Ignore late answers for an older period / another telecaller.
       if (seq !== requestSeq.current) return;
-      if (res?.telecallerId !== telecaller.id || res?.period !== expectedPeriod) {
+      if (res?.telecallerId !== telecaller.id || res?.period !== expectedPeriod || !Number.isFinite(res?.totalCalls) || !Number.isFinite(res?.talkSecs)) {
         throw new Error('Received data for a different telecaller or period');
       }
       setData(res);

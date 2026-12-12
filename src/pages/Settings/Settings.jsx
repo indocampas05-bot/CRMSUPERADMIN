@@ -79,7 +79,6 @@ const Settings = ({ activeTab: propActiveTab, onNavigate }) => {
   // --- Call Settings ---
   const [callSettings, setCallSettings] = useState({
     autoDial: true,
-    callRecording: true,
     maxCallDuration: 300,
     callTimeout: 60,
     disableCallerId: false,
@@ -563,17 +562,6 @@ const Settings = ({ activeTab: propActiveTab, onNavigate }) => {
             <button
               className={`toggle-small ${callSettings.autoDial ? 'active' : ''}`}
               onClick={() => toggleSwitch('autoDial', callSettings.autoDial, setCallSettings)}
-            >
-              <span className="toggle-track">
-                <span className="toggle-thumb" />
-              </span>
-            </button>
-          </div>
-          <div className="call-item">
-            <span>Call Recording</span>
-            <button
-              className={`toggle-small ${callSettings.callRecording ? 'active' : ''}`}
-              onClick={() => toggleSwitch('callRecording', callSettings.callRecording, setCallSettings)}
             >
               <span className="toggle-track">
                 <span className="toggle-thumb" />

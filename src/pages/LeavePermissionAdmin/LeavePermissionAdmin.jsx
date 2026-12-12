@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import React, { useEffect, useMemo, useState } from 'react';
 import './LeavePermissionAdmin.css';
 import leavePermissionAdminService from '../../services/leavePermissionAdminService';
@@ -114,24 +115,20 @@ const LeavePermissionAdmin = () => {
         )}
       </div>
 
-      {selected && (
-        <div className="modal-overlay" onClick={() => setSelected(null)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-header"><h2>Request Details</h2><button className="modal-close" onClick={() => setSelected(null)}>×</button></div>
-            <div className="modal-body">
-              <p><b>Employee:</b> {selected.employeeName} ({selected.username})</p>
-              <p><b>Type:</b> {selected.type}</p>
-              <p><b>Period:</b> {dateRange(selected)}</p>
-              <p><b>Duration:</b> {selected.duration || '-'}</p>
-              <p><b>Reason:</b> {selected.reason || '-'}</p>
-              <p><b>Status:</b> {selected.status}</p>
-              <p><b>Applied:</b> {formatDate(selected.submittedAt)}</p>
-              {selected.rejectionReason && <p><b>Rejection reason:</b> {selected.rejectionReason}</p>}
+      {selected && createPortal(
+        <div className="lpa-detail-overlay" onClick={() => setSelected(null)}>
+          <section className="lpa-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="lpa-detail-title" onClick={e => e.stopPropagation()}>
+            <header><div><small>LEAVE & PERMISSIONS</small><h2 id="lpa-detail-title">Request details</h2></div><button type="button" aria-label="Close" autoFocus onClick={()=>setSelected(null)}>×</button></header>
+            <div className="lpa-detail-body">
+              <div className="lpa-detail-summary"><strong>{selected.employeeName || selected.username}</strong><span>{selected.status || 'Unknown'}</span></div>
+              <dl>{[['Employee ID',selected.employeeId || selected.username],['Type',selected.leaveType || selected.permissionType || selected.type],['Period',dateRange(selected)],['Duration',selected.duration],['Submitted',formatDate(selected.submittedAt)],['Reviewed by',selected.reviewedBy || selected.approvedBy],['Reviewed on',formatDate(selected.reviewedAt || selected.approvalDateTime)]].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value || '—'}</dd></div>)}</dl>
+              <div className="lpa-detail-note"><small>Reason</small><p>{selected.reason || '—'}</p></div>
+              {selected.rejectionReason && <div className="lpa-detail-note"><small>Rejection reason</small><p>{selected.rejectionReason}</p></div>}
             </div>
-            {selected.status === 'Pending' && <div className="modal-footer"><button className="btn btn-success" disabled={busyId === selected.id} onClick={() => review(selected, 'Approved')}>Approve</button><button className="btn btn-danger" disabled={busyId === selected.id} onClick={() => review(selected, 'Rejected')}>Reject</button></div>}
-          </div>
-        </div>
-      )}
+            <footer><button className="btn btn-secondary" onClick={()=>setSelected(null)}>Close</button>{selected.status==='Pending' && <><button className="btn btn-success" disabled={busyId===selected.id} onClick={()=>review(selected,'Approved')}>Approve</button><button className="btn btn-danger" disabled={busyId===selected.id} onClick={()=>review(selected,'Rejected')}>Reject</button></>}</footer>
+          </section>
+        </div>,document.body)}
+
     </div>
   );
 };

@@ -883,3 +883,12 @@
 .leave-permission-admin .admin-header h1{color:#172536;font-size:25px;letter-spacing:-.4px}
 .leave-permission-admin button:focus-visible{outline:2px solid #861719;outline-offset:2px}
 @media(max-width:680px){.leave-permission-admin{padding:12px}.leave-permission-admin .summary-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.lpa-detail-overlay{position:fixed;inset:0;z-index:12000;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.lpa-detail-dialog{width:min(640px,100%);max-height:90vh;border-radius:16px;background:white;box-shadow:0 24px 70px #0003;display:flex;flex-direction:column;overflow:hidden;color:#1e293b}
+.lpa-detail-dialog header,.lpa-detail-dialog footer{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.lpa-detail-dialog header small{font-size:11px;color:#861719;letter-spacing:.08em;font-weight:700}.lpa-detail-dialog h2{margin:5px 0 0;font-size:22px}.lpa-detail-dialog header button{border:0;background:#f1f5f9;border-radius:8px;font-size:24px;cursor:pointer;width:36px;height:36px;color:#334155}
+.lpa-detail-body{padding:20px 22px;overflow:auto;min-height:0}.lpa-detail-summary{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;gap:10px}.lpa-detail-summary span{font-weight:600;color:#861719}
+.lpa-detail-body dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:20px 0}.lpa-detail-body dl>div{border-bottom:1px solid #e2e8f0;padding-bottom:8px}.lpa-detail-body dt,.lpa-detail-note small{font-size:12px;color:#64748b;font-weight:600}.lpa-detail-body dd{margin:5px 0;overflow-wrap:anywhere}.lpa-detail-note{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-top:10px}.lpa-detail-note p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.lpa-detail-dialog footer{border-bottom:0;border-top:1px solid #e2e8f0;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:600px){.lpa-detail-body dl{grid-template-columns:1fr}.lpa-detail-dialog header,.lpa-detail-dialog footer,.lpa-detail-body{padding:14px}}

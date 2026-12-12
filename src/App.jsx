@@ -29,7 +29,7 @@ import AttendanceAdmin from './pages/AttendanceAdmin/AttendanceAdmin';
 // Main App Content with Auth
 const AppContent = () => {
   const { isAuthenticated, logout, user } = useAuth();
-  const isSuperAdmin = ["SUPER_ADMIN", "ROLE_SUPER_ADMIN"].includes(user?.role);
+  const isSuperAdmin = String(user?.role || "").trim().toUpperCase().replace(/[ -]+/g,"_").replace(/^ROLE_/,"") === "SUPER_ADMIN";
   const [activePage, setActivePage] = useState("dashboard");
   const [navigationState, setNavigationState] = useState(null);
 

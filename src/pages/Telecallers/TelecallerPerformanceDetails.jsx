@@ -20,7 +20,7 @@ const COLUMNS = [
 
 const TelecallerPerformanceDetails = ({ onViewTelecaller }) => {
   const [filter, setFilter] = useState(DEFAULT_FILTER); // { period } or { from, to }
-  const expectedPeriod = filter.from ? 'custom' : filter.period;
+  const expectedPeriod = filter.from ? 'custom' : String(filter.period || "today").toLowerCase();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -37,7 +37,8 @@ const TelecallerPerformanceDetails = ({ onViewTelecaller }) => {
     try {
       const res = await telecallerService.getAllCallPerformance(filter);
       if (seq !== requestSeq.current) return; // a newer period was selected
-      setRows((Array.isArray(res) ? res : []).filter((r) => r.period === expectedPeriod));
+      if(!Array.isArray(res) || res.some(r=>r.period!==expectedPeriod || !r.telecallerId || !Number.isFinite(r.totalCalls) || !Number.isFinite(r.talkSecs))) throw new Error("Invalid performance data or date range from server");
+      setRows(res);
     } catch (e) {
       if (seq === requestSeq.current) setError(e.message || 'Could not load performance');
     } finally {
@@ -135,7 +136,7 @@ const TelecallerPerformanceDetails = ({ onViewTelecaller }) => {
           <div className="perf-summary-card" key={c.label}>
             <div className="perf-summary-icon" style={{ background: c.bg, color: c.color }}>{c.icon}</div>
             <div>
-              <div className="perf-summary-value">{loading ? '…' : c.value}</div>
+              <div className="perf-summary-value">{loading ? '…' : error && !rows.length ? '—' : c.value}</div>
               <div className="perf-summary-label">{c.label}</div>
             </div>
           </div>

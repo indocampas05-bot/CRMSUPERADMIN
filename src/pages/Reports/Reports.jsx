@@ -162,15 +162,17 @@ const ReportView = ({ admin = true }) => {
           reportService.getOverallReport(filter), reportService.getTelecallerReports(filter)
         ]);
         if (seq !== reportSeq.current) return;
+        if (!overall?.summary || !Array.isArray(rows) || rows.some(row=>!row?.report?.summary)) throw new Error("Invalid reports response from server.");
         setReport(overall);
         setTelecallers(Array.isArray(rows) ? rows : []);
         const username = selectedRef.current;
         if (username) {
           const row = (Array.isArray(rows) ? rows : []).find(r => r.username === username);
-          if (row?.report) setSelectedReport(row.report);
+          setSelectedReport(row?.report || null);
         }
       } else {
         const value = await reportService.getMyReport(filter);
+        if (!value?.summary) throw new Error("Invalid report response from server.");
         if (seq === reportSeq.current) setReport(value);
       }
     } catch (e) {
@@ -182,44 +184,20 @@ const ReportView = ({ admin = true }) => {
 
   useEffect(() => {
     let cancelled=false, timer;
-    setReport(null); setSelectedReport(null);
+    setReport(null); setTelecallers([]); setSelectedReport(null);
     const refresh=async()=>{if(!document.hidden)await load(true);if(!cancelled)timer=setTimeout(refresh,10000);};
     load().finally(()=>{if(!cancelled)timer=setTimeout(refresh,10000);});
     return ()=>{cancelled=true;clearTimeout(timer);++reportSeq.current;};
   }, [period, from, to, admin]);
 
-  const openTelecaller = async (username) => {
-    if (!username) {
-      setSelectedUsername("");
-      setSelectedReport(null);
-      return;
-    }
-
-    setLoadingDetail(true);
-    setError("");
-
-    try {
-      setSelectedUsername(username);
-
-      const detail =
-        await reportService.getTelecallerReport(
-          username,
-          filter
-        );
-
-      setSelectedReport(detail);
-    } catch (e) {
-      setError(
-        e.message ||
-          "Unable to load telecaller report."
-      );
-    } finally {
-      setLoadingDetail(false);
-    }
+  const openTelecaller = (username) => {
+    selectedRef.current = username;
+    setSelectedUsername(username);
+    setSelectedReport(username ? telecallers.find(row=>row.username===username)?.report || null : null);
+    setLoadingDetail(false);
   };
 
-  const activeReport =
-    selectedReport || report;
+  const activeReport = selectedUsername ? selectedReport : report;
 
   const summary =
     activeReport?.summary || {};
@@ -245,7 +223,7 @@ const ReportView = ({ admin = true }) => {
    */
   const performanceData = [
     {
-      metric: "Total Leads",
+      metric: "Leads Created (Period)",
       value:
         summary.totalLeads ??
         summary.assignedLeads ??
@@ -297,7 +275,7 @@ const ReportView = ({ admin = true }) => {
         today.newLeadsContacted ?? 0,
     },
     {
-      metric: "Follow-ups",
+      metric: "Follow-up Outcomes",
       value:
         today.followUpsCompleted ?? 0,
     },
@@ -367,8 +345,13 @@ const ReportView = ({ admin = true }) => {
     }, [search, telecallers]);
 
   const cards = [
+    {label:"Incoming Calls",value:summary.incomingCalls ?? "—",icon:<FaPhone/>,color:"#2563eb"},
+    {label:"Outgoing Calls",value:summary.outgoingCalls ?? "—",icon:<FaPhone/>,color:"#7b1113"},
+    {label:"Total Talk Time",value:summary.talkSecs == null ? "—" : `${Math.floor(summary.talkSecs/3600)}h ${Math.floor(summary.talkSecs%3600/60)}m ${summary.talkSecs%60}s`,icon:<FaPhone/>,color:"#0369a1"},
+    {label:"Assigned Leads (Current)",value:summary.assignedLeads ?? "—",icon:<FaUsers/>,color:"#7b1113"},
+
     {
-      label: "Total Leads",
+      label: "Leads Created (Period)",
       value:
         summary.totalLeads ??
         summary.assignedLeads ??
@@ -384,7 +367,7 @@ const ReportView = ({ admin = true }) => {
       color: "#2563eb",
     },
     {
-      label: "Follow-ups",
+      label: "Pending Follow-ups (Current)",
       value:
         summary.followUps ?? 0,
       icon: <FaRedo />,
@@ -405,21 +388,21 @@ const ReportView = ({ admin = true }) => {
       color: "#dc2626",
     },
     {
-      label: "Interested Leads",
+      label: "Interested Leads (Current)",
       value:
         summary.interestedLeads ?? 0,
       icon: <FaBullseye />,
       color: "#7c3aed",
     },
     {
-      label: "Clients Converted",
+      label: "Converted Leads (Current)",
       value:
         summary.clientsConverted ?? 0,
       icon: <FaTrophy />,
       color: "#0891b2",
     },
     {
-      label: "Conversion Rate",
+      label: "Conversion Rate (Current)",
       value:
         `${summary.conversionRate ?? 0}%`,
       icon: <FaArrowUp />,
@@ -427,6 +410,9 @@ const ReportView = ({ admin = true }) => {
     },
   ];
 
+  if (!activeReport && !loading) {
+    return <div className="rp-root"><div className="rp-panel"><h3>Report data unavailable</h3><p>{error || 'No report returned for the selected telecaller.'}</p><button className="rp-btn rp-btn-outline" onClick={()=>load()}>Retry</button>{selectedUsername && <button className="rp-btn rp-btn-outline" onClick={()=>openTelecaller("")}>Back to overall</button>}</div></div>;
+  }
   if (loading) {
     return (
       <div className="rp-root">
@@ -446,6 +432,7 @@ const ReportView = ({ admin = true }) => {
 
   return (
     <div className="rp-root">
+      <p style={{fontSize:12,color:"#64748b"}}>{activeReport.generatedAt ? `Server data updated ${new Date(activeReport.generatedAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}` : "Server data"} · Calls follow selected dates; lead status totals are current.</p>
 
       {/* ============================================
           PAGE HEADER

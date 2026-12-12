@@ -1,224 +1,61 @@
-// src/pages/Telecallers/TelecallerPortal.jsx
-import React from 'react';
-import { FiX, FiGrid, FiTarget, FiPhoneCall, FiRefreshCw, FiFileText, FiCreditCard, FiBarChart2, FiCalendar, FiMapPin, FiTag, FiTrendingUp, FiUsers } from 'react-icons/fi';
+import React, { useEffect, useState } from 'react';
+import { FiX, FiRefreshCw } from 'react-icons/fi';
+import { reportService } from '../../services/reportService';
+import './TelecallerPortal.css';
 
-const currency = (n) => '₹' + (n >= 100000 ? (n / 100000).toFixed(1) + 'L' : n.toLocaleString('en-IN'));
-
-const TelecallerPortal = ({ telecaller, onClose }) => {
-  const t = telecaller;
-  
-  const stats = [
-    { icon: <FiUsers />, label: 'Dashboard', value: 'Active session' },
-    { icon: <FiTarget />, label: 'Assigned Leads', value: `${Math.round(t.target * 1.4)} leads` },
-    { icon: <FiPhoneCall />, label: 'Call History', value: `${t.performance.callsToday} calls today` },
-    { icon: <FiRefreshCw />, label: 'Follow-ups', value: `${t.performance.followups} pending` },
-    { icon: <FiFileText />, label: 'Quotations', value: `Access: ${t.permissions.quotations}` },
-    { icon: <FiCreditCard />, label: 'Payments', value: `Access: ${t.permissions.payments}` },
-    { icon: <FiBarChart2 />, label: 'Reports', value: `Access: ${t.permissions.reports}` },
-    { icon: <FiCalendar />, label: 'Calendar', value: 'No events today' },
-  ];
-
-  return (
-    <div 
-      className="modal-overlay" 
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 9999,
-        padding: '20px',
-        animation: 'fadeIn 0.3s ease',
-      }}
-    >
-      <div 
-        className="modal-box" 
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          width: '100%',
-          maxWidth: '640px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-          animation: 'slideUp 0.3s ease',
-        }}
-      >
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '20px 24px',
-          borderBottom: '1px solid #f0f0f5',
-          flexShrink: 0,
-        }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#1e1e2f', margin: 0 }}>
-            {t.name}'s Portal — {t.id}
-          </h2>
-          <button 
-            onClick={onClose}
-            style={{
-              background: '#f5f6fa',
-              border: 'none',
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              color: '#5a5a7a',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            <FiX size={20} />
-          </button>
-        </div>
-
-        <div style={{
-          padding: '24px',
-          overflowY: 'auto',
-          flex: 1,
-        }}>
-          {/* Summary Cards */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
-            gap: '12px',
-            marginBottom: '20px',
-          }}>
-            <div style={{
-              background: '#f8f8fb',
-              borderRadius: '10px',
-              padding: '12px',
-              textAlign: 'center',
-            }}>
-              <div style={{ fontSize: '11px', color: '#8888aa', fontWeight: 600, marginBottom: '4px' }}>Districts</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', justifyContent: 'center' }}>
-                {t.districts.map((d) => (
-                  <span key={d} style={{
-                    background: '#e0e7ff',
-                    color: '#4338ca',
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    fontSize: '10px',
-                    fontWeight: 600,
-                  }}>{d}</span>
-                ))}
-              </div>
-            </div>
-            <div style={{
-              background: '#f8f8fb',
-              borderRadius: '10px',
-              padding: '12px',
-              textAlign: 'center',
-            }}>
-              <div style={{ fontSize: '11px', color: '#8888aa', fontWeight: 600, marginBottom: '4px' }}>Categories</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', justifyContent: 'center' }}>
-                {t.categories.map((c) => (
-                  <span key={c} style={{
-                    background: '#fef3c7',
-                    color: '#b45309',
-                    padding: '2px 8px',
-                    borderRadius: '12px',
-                    fontSize: '10px',
-                    fontWeight: 600,
-                  }}>{c}</span>
-                ))}
-              </div>
-            </div>
-            <div style={{
-              background: '#f8f8fb',
-              borderRadius: '10px',
-              padding: '12px',
-              textAlign: 'center',
-            }}>
-              <div style={{ fontSize: '11px', color: '#8888aa', fontWeight: 600, marginBottom: '4px' }}>Conversions</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#1e1e2f' }}>{t.performance.conversions}</div>
-            </div>
-            <div style={{
-              background: '#f8f8fb',
-              borderRadius: '10px',
-              padding: '12px',
-              textAlign: 'center',
-            }}>
-              <div style={{ fontSize: '11px', color: '#8888aa', fontWeight: 600, marginBottom: '4px' }}>Revenue</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#7b1113' }}>{currency(t.performance.revenue)}</div>
-            </div>
-          </div>
-
-          {/* Stats Grid */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '10px',
-          }}>
-            {stats.map((s) => (
-              <div key={s.label} style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                background: '#f8f8fb',
-                borderRadius: '10px',
-                padding: '12px 14px',
-              }}>
-                <div style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '8px',
-                  background: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#7b1113',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                  fontSize: '18px',
-                }}>
-                  {s.icon}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '11px', color: '#8888aa', fontWeight: 600 }}>{s.label}</div>
-                  <div style={{ fontSize: '13px', color: '#1e1e2f', fontWeight: 700 }}>{s.value}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{
-            marginTop: '16px',
-            padding: '12px',
-            background: '#fef3c7',
-            borderRadius: '8px',
-            fontSize: '12px',
-            color: '#b45309',
-            textAlign: 'center',
-          }}>
-            Admin can view everything here, but only {t.name} can edit their own work.
-          </div>
-        </div>
-      </div>
-
-      {/* Add keyframe animations */}
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes slideUp {
-          from { transform: translateY(30px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-      `}</style>
-    </div>
-  );
+const fmt = v => v == null ? '—' : Number(v).toLocaleString('en-IN');
+const currency = v => v == null ? '—' : Number(v).toLocaleString('en-IN',{style:'currency',currency:'INR'});
+const time = secs => secs == null ? '—' : `${Math.floor(secs/3600)}h ${Math.floor(secs%3600/60)}m ${secs%60}s`;
+const permission = v => {
+  if (typeof v === 'boolean') return v ? 'Allowed' : 'Not allowed';
+  if (!v || typeof v !== 'object') return 'Not configured';
+  const allowed = Object.entries(v).filter(([,val])=>val === true).map(([key])=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' '));
+  return allowed.length ? allowed.join(', ') : 'Not allowed';
 };
-
-export default TelecallerPortal;
+export default function TelecallerPortal({telecaller,onClose}) {
+  const username=telecaller?.username;
+  const [period,setPeriod]=useState('TODAY');
+  const [data,setData]=useState(null);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(true);
+  const [refresh,setRefresh]=useState(0);
+  useEffect(()=>{
+    let alive=true,timer;
+    setData(null);setError('');setLoading(true);
+    async function poll(){
+      try{
+        if(!username)throw new Error('Telecaller login username is missing.');
+        const result=await reportService.getTelecallerReport(username,period);
+        if(!result?.summary || result.username!==username || result.profile?.id!==telecaller.id)
+          throw new Error('The server returned a different account or an incomplete report.');
+        if(alive){setData(result);setError('');}
+      }catch(e){if(alive)setError(e.message||'Could not load telecaller data');}
+      finally{if(alive){setLoading(false);timer=setTimeout(poll,5000);}}
+    }
+    poll();return()=>{alive=false;clearTimeout(timer);};
+  },[username,telecaller.id,period,refresh]);
+  useEffect(()=>{
+    const close=e=>{if(e.key==='Escape')onClose();};
+    document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);
+  },[onClose]);
+  const profile=data?.profile || telecaller;
+  const m=data?.summary;
+  const stats=[
+    ['Total Calls',fmt(m?.callsMade)],['Answered Calls',fmt(m?.connectedCalls)],['Not Answered',fmt(m?.missedCalls)],['Unresolved / Ringing',fmt(m?.unresolvedCalls)],
+    ['Incoming Calls',fmt(m?.incomingCalls)],['Outgoing Calls',fmt(m?.outgoingCalls)],['Interested Calls',fmt(m?.interestedCalls)],['Total Talk Time',time(m?.talkSecs)]
+  ];
+  const snapshot=[['Assigned leads',fmt(m?.assignedLeads)],['Accessible district leads',fmt(m?.availableDistrictLeads)],['Pending follow-ups',fmt(m?.followUps)],['Converted leads',fmt(m?.clientsConverted)],['Verified payments collected',currency(m?.verifiedPaymentsCollected)]];
+  return <div className="tcp-overlay" onClick={onClose}>
+    <section className="tcp-modal" role="dialog" aria-modal="true" aria-labelledby="tcp-title" onClick={e=>e.stopPropagation()}>
+      <header className="tcp-header"><div><p>TELECALLER PROFILE & PERFORMANCE</p><h2 id="tcp-title">{profile?.fullName || username || 'Telecaller'}</h2><span>{profile?.employeeId || 'Employee ID unavailable'} · {username || 'No login username'}</span></div><button type="button" onClick={onClose} aria-label="Close" autoFocus><FiX/></button></header>
+      <div className="tcp-content">
+        <div className="tcp-profile"><div><small>Account status</small><strong>{profile?.status || 'Not specified'}</strong></div><div><small>Districts</small><strong>{(profile?.districts||[]).join(', ')||'Not assigned'}</strong></div><div><small>Categories</small><strong>{(profile?.categories||[]).join(', ')||'Not assigned'}</strong></div></div>
+        <div className="tcp-toolbar"><h3>Call performance</h3><select aria-label="Performance period" value={period} onChange={e=>setPeriod(e.target.value)}>{[['TODAY','Today'],['WEEK','This week'],['MONTH','This month'],['YEAR','This year'],['ALL','All time']].map(([v,label])=><option key={v} value={v}>{label}</option>)}</select><button type="button" onClick={()=>setRefresh(v=>v+1)} title="Refresh"><FiRefreshCw/> Refresh</button></div>
+        {error && <p role="alert" className="tcp-error">{error}{data?' — showing last successful refresh.':''}</p>}
+        <p className="tcp-updated" role="status">{loading?'Loading server data…':data?.generatedAt?`Last refreshed: ${new Date(data.generatedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}`:'No server data available'}</p>
+        <div className="tcp-grid">{stats.map(([label,value])=><article key={label}><small>{label}</small><strong>{value}</strong></article>)}</div>
+        <h3>Current lead & payment totals <small>(all time)</small></h3><div className="tcp-grid">{snapshot.map(([label,value])=><article key={label}><small>{label}</small><strong>{value}</strong></article>)}</div>
+        <h3>Configured permissions</h3><div className="tcp-profile">{Object.entries(profile?.permissions||{}).length?Object.entries(profile.permissions).map(([key,val])=><div key={key}><small>{key.replace(/([a-z])([A-Z])/g,'$1 $2')}</small><strong>{permission(val)}</strong></div>):<span>Permissions not configured.</span>}</div>
+      </div><footer className="tcp-footer"><small>Read-only view · Call metrics use the selected period. Current lead and payment totals are not historical snapshots.</small><button type="button" onClick={onClose}>Close</button></footer>
+    </section></div>;
+}

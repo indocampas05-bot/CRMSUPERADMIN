@@ -1,41 +1,21 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
-
-const getToken = () =>
-  localStorage.getItem("token") ||
-  localStorage.getItem("accessToken");
-
-const request = async (endpoint) => {
-  const token = getToken();
-
-  const response = await fetch(
-    `${API_BASE_URL}${endpoint}`,
-    {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        ...(token
-          ? {
-              Authorization: `Bearer ${token}`,
-            }
-          : {}),
-      },
-    }
-  );
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(
-      data.message ||
-        data.error ||
-        `Request failed with status ${response.status}`
-    );
-  }
-
-  return data;
-};
-
-// arg = 'MONTH' | { period: 'MONTH', from: 'yyyy-MM-dd', to: 'yyyy-MM-dd' }   (from/to win over period)
+const rawBase = import.meta.env.VITE_API_BASE || import.meta.env.VITE_API_URL || '/api';
+const API_BASE = rawBase.replace(/\/+$/, '');
+async function request(path) {
+  const token = localStorage.getItem('token') || localStorage.getItem('accessToken');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      cache:'no-store', signal:controller.signal,
+      headers:{Accept:'application/json','ngrok-skip-browser-warning':'true',...(token?{Authorization:`Bearer ${token}`}:{})}
+    });
+    const data = await response.json().catch(()=>null);
+    if(!response.ok) throw new Error(data?.message || data?.error || `Reports API failed (HTTP ${response.status})`);
+    if(data===null || typeof data!=='object') throw new Error('Reports API did not return valid JSON. Check VITE_API_BASE and the running backend.');
+    if(token !== (localStorage.getItem('token') || localStorage.getItem('accessToken'))) throw new Error('Login changed. Refresh the report.');
+    return data;
+  } finally {clearTimeout(timer);}
+}
 const q = (arg = 'MONTH') => {
   const f = typeof arg === 'string' ? { period: arg } : (arg || {});
   const p = new URLSearchParams();
