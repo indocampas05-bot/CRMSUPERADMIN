@@ -547,6 +547,13 @@ const Communication = () => {
   const [monitorActive, setMonitorActive] =
     useState(null);
 
+  const viewRef = useRef({});
+  const requestSeq = useRef(0);
+  useEffect(() => () => { ++requestSeq.current; inFlight.current.clear(); }, []);
+  const inFlight = useRef(new Map());
+  viewRef.current = { mode: viewMode, chat: activeChat, monitor: monitorActive?.id,
+    token: localStorage.getItem('token') };
+
   const [draft, setDraft] = useState('');
 
   const [announcement, setAnnouncement] =
@@ -653,88 +660,60 @@ const Communication = () => {
       }
     };
 
-  const loadMessages = async (
-    chatId = activeChat
-  ) => {
+  const loadMessages = async (chatId = activeChat) => {
+    const token = localStorage.getItem('token');
+    const key = `chat:${chatId}`;
+    if (!token || inFlight.current.has(key)) return;
+    if (viewRef.current.mode !== 'chat' || viewRef.current.chat !== chatId) return;
+    const seq = ++requestSeq.current;
+    const isCurrent = () => seq === requestSeq.current &&
+      viewRef.current.mode === 'chat' && viewRef.current.chat === chatId &&
+      token === localStorage.getItem('token');
+    inFlight.current.set(key, seq);
     try {
-      const data =
-        await communicationService.getMessages(
-          chatId
-        );
-
-      const list = Array.isArray(data)
-        ? data
-        : [];
-
+      const data = await communicationService.getMessages(chatId);
+      if (!isCurrent()) return;
+      const list = Array.isArray(data) ? data : [];
       setMessages(list);
-
-      const unread = list.filter(
-        (message) =>
-          message.senderUsername !==
-            currentUser.username &&
-          !(
-            message.readBy || []
-          ).includes(
-            currentUser.username
-          )
-      );
-
+      setError('');
+      const unread = list.filter(message =>
+        message.id && message.senderUsername !== currentUser.username &&
+        !(message.readBy || []).includes(currentUser.username));
       for (const message of unread) {
-        try {
-          await communicationService.markRead(
-            message.id
-          );
-        } catch (readError) {
-          console.warn(
-            'Read update failed:',
-            readError
-          );
-        }
+        if (!isCurrent()) break;
+        try { await communicationService.markRead(message.id); }
+        catch (err) { console.warn('Read update failed:', err); }
       }
     } catch (err) {
-      console.error(
-        'Communication messages error:',
-        err
-      );
-
-      setError(
-        err.message ||
-          'Failed to load messages'
-      );
+      if (isCurrent()) setError(err.message || 'Failed to load messages');
     } finally {
-      setLoading(false);
+      if (inFlight.current.get(key) === seq) inFlight.current.delete(key);
+      if (isCurrent()) setLoading(false);
     }
   };
 
-  const loadMonitorMessages = async (
-    conversation
-  ) => {
-    if (!conversation) return;
-
+  const loadMonitorMessages = async (conversation) => {
+    if (!conversation || viewRef.current.mode !== 'monitor' ||
+        viewRef.current.monitor !== conversation.id) return;
+    const token = localStorage.getItem('token');
+    const key = `monitor:${conversation.id}`;
+    if (!token || inFlight.current.has(key)) return;
+    const seq = ++requestSeq.current;
+    const isCurrent = () => seq === requestSeq.current &&
+      viewRef.current.mode === 'monitor' && viewRef.current.monitor === conversation.id &&
+      token === localStorage.getItem('token');
+    inFlight.current.set(key, seq);
     try {
-      setLoading(true);
-
-      const data =
-        await communicationService.getMonitorMessages(
-          conversation.firstUsername,
-          conversation.secondUsername
-        );
-
-      setMessages(
-        Array.isArray(data) ? data : []
-      );
+      const data = await communicationService.getMonitorMessages(
+        conversation.firstUsername, conversation.secondUsername);
+      if (!isCurrent()) return;
+      setMessages(Array.isArray(data) ? data : []);
+      setError('');
     } catch (err) {
-      console.error(
-        'Monitor messages error:',
-        err
-      );
-
-      setError(
-        err.message ||
-          'Failed to load monitored chat'
-      );
+      if (isCurrent()) setError(err.message || 'Failed to load monitored chat');
     } finally {
-      setLoading(false);
+      if (inFlight.current.get(key) === seq) inFlight.current.delete(key);
+      if (isCurrent()) setLoading(false);
     }
   };
 
@@ -744,22 +723,31 @@ const Communication = () => {
 
   useEffect(() => {
     loadParticipants();
-    loadMonitorConversations();
-    loadMessages(GROUP_ID);
 
     const timer = setInterval(() => {
       loadParticipants();
-      loadMonitorConversations();
     }, 5000);
 
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
+    if (viewMode !== 'monitor') return undefined;
+    loadMonitorConversations();
+    const timer = setInterval(loadMonitorConversations, 5000);
+    return () => clearInterval(timer);
+  }, [viewMode]);
+
+  useEffect(() => {
     if (viewMode !== 'chat') {
       return undefined;
     }
 
+    ++requestSeq.current;
+    inFlight.current.clear();
+    setMessages([]);
+    setLoading(true);
+    setError('');
     loadMessages(activeChat);
 
     const timer = setInterval(
@@ -771,16 +759,21 @@ const Communication = () => {
   }, [activeChat, viewMode]);
 
   useEffect(() => {
-    if (
-      viewMode !== 'monitor' ||
-      !monitorActive
-    ) {
+    if (viewMode !== 'monitor') return undefined;
+    if (!monitorActive) {
+      ++requestSeq.current;
+      inFlight.current.clear();
+      setMessages([]);
+      setLoading(false);
       return undefined;
     }
 
-    loadMonitorMessages(
-      monitorActive
-    );
+    ++requestSeq.current;
+    inFlight.current.clear();
+    setMessages([]);
+    setLoading(true);
+    setError('');
+    loadMonitorMessages(monitorActive);
 
     const timer = setInterval(
       () =>
@@ -1709,12 +1702,12 @@ const Communication = () => {
         activeChat
     );
 
-  const telecallers =
-    participants.filter(
-      (participant) =>
-        participant.chatCategory ===
-        'TELECALLER'
-    );
+  const telecallers = participants.filter(p =>
+    !p.group && (p.chatCategory === 'TELECALLER' ||
+      /TELE_?CALLER|TEAM_LEAD/i.test(String(p.role || '').replace(/[ -]/g, '_'))));
+  const admins = participants.filter(p => !p.group &&
+    (p.chatCategory === 'SUPER_ADMIN' || /^(ROLE_)?(SUPER_ADMIN|ADMIN)$/i.test(
+      String(p.role || '').replace(/[ -]/g, '_'))));
 
   const monitorTitle =
     monitorActive
@@ -1722,7 +1715,7 @@ const Communication = () => {
       : 'Telecaller Monitoring';
 
   return (
-    <div className="ap-page">
+    <div className="ap-page communication-page">
       <div className="ap-header">
         <div>
           <div className="ap-title">
@@ -1854,6 +1847,13 @@ const Communication = () => {
                     />
                   )
                 )}
+
+              <div style={{padding:'14px 12px 8px',fontWeight:700,fontSize:12,color:'#666'}}>
+                ADMIN / SUPER ADMIN
+              </div>
+              {admins.map(participant => <ChatListItem key={participant.id}
+                participant={participant} activeChat={activeChat} setActiveChat={setActiveChat} />)}
+              {admins.length === 0 && <div style={{padding:'4px 12px',fontSize:12,color:'#777'}}>No other active administrators</div>}
 
               <div
                 style={{
@@ -2341,7 +2341,7 @@ const ChatListItem = ({
         <div className="comm-sub">
           {participant.group
             ? 'Group Chat'
-            : 'Telecaller'}
+            : String(participant.role || 'Telecaller').replace(/_/g, ' ')}
         </div>
       </div>
     </div>

@@ -35,12 +35,12 @@ const TelecallerCallPerformance = ({ telecaller, onClose }) => {
   const [error, setError] = useState('');
   const requestSeq = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!telecaller?.id) return;
     const seq = ++requestSeq.current;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError('');
-    setData(null); // never show the previous period's numbers while loading
+    if (!silent) setData(null); // preserve data during background refresh
     try {
       const res = await telecallerService.getCallPerformance(telecaller.id, filter);
       // Ignore late answers for an older period / another telecaller.
@@ -56,7 +56,12 @@ const TelecallerCallPerformance = ({ telecaller, onClose }) => {
     }
   }, [telecaller?.id, filter, expectedPeriod]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let cancelled=false, timer;
+    const refresh=async()=>{ if(!document.hidden) await load(true); if(!cancelled)timer=setTimeout(refresh,5000); };
+    load().finally(()=>{if(!cancelled)timer=setTimeout(refresh,5000);});
+    return ()=>{cancelled=true;clearTimeout(timer);++requestSeq.current;};
+  }, [load]);
 
   const total = data?.totalCalls || 0;
   const cards = [

@@ -1,5 +1,6 @@
 // src/pages/Telecallers/Telecallers.jsx
 import React, { useState, useEffect } from 'react';
+import { dashboardService } from '../../services/dashboardService';
 import './Telecallers.css';
 import {
   FiUsers,
@@ -83,6 +84,8 @@ const PERMISSION_ACTIONS = ['read', 'create', 'edit', 'delete'];
 const Telecallers = () => {
   // ===== State =====
   const [telecallers, setTelecallers] = useState([]);
+  const [livePerformance, setLivePerformance] = useState(null);
+  const [performanceError, setPerformanceError] = useState('');
   const [districts, setDistricts] = useState(FALLBACK_DISTRICTS);
   const [loading, setLoading] = useState(true);
   const [loadingDistricts, setLoadingDistricts] = useState(true);
@@ -335,18 +338,29 @@ const Telecallers = () => {
     return matchesSearch && matchesDistrict && matchesCategory;
   });
 
+  useEffect(() => {
+    let alive=true,timer;
+    async function refresh(){
+      try{
+        if(!document.hidden){
+          const data=await dashboardService.getDashboard();
+          if(alive){setLivePerformance(Array.isArray(data?.telecallerPerformance)?data.telecallerPerformance:[]);setPerformanceError('');}
+        }
+      }catch(e){if(alive)setPerformanceError(e.message||'Performance refresh failed');}
+      finally{if(alive)timer=setTimeout(refresh,10000);}
+    }
+    refresh();
+    return()=>{alive=false;clearTimeout(timer);};
+  }, []);
+
   // ===== Stats =====
   const totalTelecallers = telecallers.length;
   const activeTelecallers = telecallers.filter((t) => t.status === 'Active').length;
   const inactiveTelecallers = telecallers.filter((t) => t.status === 'Inactive').length;
-  const totalConversions = telecallers.reduce(
-    (sum, t) => sum + (t.performance?.conversions || 0),
-    0
-  );
-  const totalRevenue = telecallers.reduce(
-    (sum, t) => sum + (t.performance?.revenue || 0),
-    0
-  );
+  const usernames = new Set(telecallers.map(t => String(t.username || '').toLowerCase()).filter(Boolean));
+  const actualRows = (livePerformance || []).filter(r=>usernames.has(String(r.username || '').toLowerCase()));
+  const totalConversions = livePerformance === null ? null : actualRows.reduce((sum,r)=>sum+Number(r.clientsConverted||0),0);
+  const totalRevenue = livePerformance === null ? null : actualRows.reduce((sum,r)=>sum+Number(r.paymentsCollected||0),0);
 
   const currency = (n) =>
     '₹' + (n >= 100000 ? (n / 100000).toFixed(1) + 'L' : (n || 0).toLocaleString('en-IN'));
@@ -380,6 +394,7 @@ const Telecallers = () => {
         </div>
       </div>
 
+      {performanceError && <p role="alert" style={{color:"#991b1b"}}>Performance data could not refresh: {performanceError}</p>}
       {/* Stats Cards */}
       <div className="tc-stats-grid">
         <div className="tc-stat-card">
@@ -414,7 +429,7 @@ const Telecallers = () => {
             <FiTarget size={24} />
           </div>
           <div className="tc-stat-content">
-            <div className="tc-stat-value">{totalConversions}</div>
+            <div className="tc-stat-value">{totalConversions === null ? "—" : totalConversions}</div>
             <div className="tc-stat-label">Total Conversions</div>
           </div>
         </div>
@@ -423,7 +438,7 @@ const Telecallers = () => {
             <FiBarChart2 size={24} />
           </div>
           <div className="tc-stat-content">
-            <div className="tc-stat-value">{currency(totalRevenue)}</div>
+            <div className="tc-stat-value">{totalRevenue === null ? "—" : currency(totalRevenue)}</div>
             <div className="tc-stat-label">Total Revenue</div>
           </div>
         </div>

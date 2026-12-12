@@ -29,11 +29,11 @@ const TelecallerPerformanceDetails = ({ onViewTelecaller }) => {
   const [sortDirection, setSortDirection] = useState('asc');
   const requestSeq = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     const seq = ++requestSeq.current;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError('');
-    setRows([]);
+    if (!silent) setRows([]);
     try {
       const res = await telecallerService.getAllCallPerformance(filter);
       if (seq !== requestSeq.current) return; // a newer period was selected
@@ -45,7 +45,12 @@ const TelecallerPerformanceDetails = ({ onViewTelecaller }) => {
     }
   }, [filter, expectedPeriod]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let cancelled=false, timer;
+    const refresh=async()=>{ if(!document.hidden) await load(true); if(!cancelled)timer=setTimeout(refresh,5000); };
+    load().finally(()=>{if(!cancelled)timer=setTimeout(refresh,5000);});
+    return ()=>{cancelled=true;clearTimeout(timer);++requestSeq.current;};
+  }, [load]);
 
   const filteredData = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -74,7 +74,7 @@ const AdminDashboard = ({ onNavigate }) => {
 
   useEffect(() => {
     load();
-    const timer = setInterval(() => load(true), 30000);
+    const timer = setInterval(() => load(true), 10000);
     return () => clearInterval(timer);
   }, [load]);
 

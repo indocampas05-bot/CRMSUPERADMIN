@@ -493,3 +493,16 @@
   .communication-page .comm-input-row .ap-btn-icon { width: 36px; height: 36px; flex-basis: 36px; }
   .communication-page .comm-voice-card { min-width: 190px; }
 }
+
+/* Consistent communication workspace refinement */
+.communication-page .comm-list-item { cursor:pointer; }
+.communication-page .comm-list-item:focus-within { outline:2px solid #861719; outline-offset:-2px; }
+.communication-page .comm-messages { overscroll-behavior:contain; }
+.communication-page button:focus-visible { outline:2px solid #861719; outline-offset:2px; }
+.communication-page .comm-window { min-width:0; min-height:0; }
+@media (max-width: 760px) {
+  .communication-page { padding:12px!important; }
+  .communication-page .comm-layout { grid-template-columns: minmax(130px, 36%) minmax(0, 1fr); min-height:540px; height:calc(100vh - 160px); }
+  .communication-page .comm-list-item { padding:8px!important; }
+  .communication-page .comm-avatar { width:30px;height:30px;flex-shrink:0; }
+}

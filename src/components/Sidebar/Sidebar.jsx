@@ -120,6 +120,7 @@ const adminMenuItems = [
 
 // Super Admin Menu Items with Sub-Menus
 const superAdminMenuItems = [
+  { icon: <FiMessageSquare />, label: "Communication", id: "communication" },
   { icon: <FiPhone />, label: "Call Recordings", id: "callrecordings" },
   { 
     icon: <FiShield />, 
@@ -162,7 +163,7 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
   const [expandedMenus, setExpandedMenus] = useState({});
 
   // Determine which menu to show based on role
-  const isSuperAdmin = userRole === 'SUPER_ADMIN' || userRole === 'ROLE_SUPER_ADMIN';
+  const isSuperAdmin = String(userRole || '').trim().toUpperCase().replace(/[ -]+/g, '_').replace(/^ROLE_/, '') === 'SUPER_ADMIN';
   const menuItems = isSuperAdmin ? superAdminMenuItems : adminMenuItems;
 
   // Find the settings menu item

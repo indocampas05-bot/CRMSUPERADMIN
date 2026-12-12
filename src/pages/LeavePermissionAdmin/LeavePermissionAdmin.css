@@ -873,3 +873,13 @@
   .admin-table th, .admin-table td { padding: 6px 8px; font-size: 11px; }
   .admin-table th .fas, .admin-table td .fas { font-size: 11px; }
 }
+
+.leave-permission-admin{background:#f5f7fa;color:#1e293b;box-sizing:border-box;padding:24px}
+.leave-permission-admin .summary-cards{gap:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.leave-permission-admin .summary-cards .card{border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 3px 12px #17253608}
+.leave-permission-admin .table-container{overflow:auto;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.leave-permission-admin .admin-table th{background:#f8fafc;color:#475569;font-size:12px;font-weight:700}
+.leave-permission-admin .admin-table td{border-bottom:1px solid #eef2f7;padding:12px;vertical-align:middle}
+.leave-permission-admin .admin-header h1{color:#172536;font-size:25px;letter-spacing:-.4px}
+.leave-permission-admin button:focus-visible{outline:2px solid #861719;outline-offset:2px}
+@media(max-width:680px){.leave-permission-admin{padding:12px}.leave-permission-admin .summary-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

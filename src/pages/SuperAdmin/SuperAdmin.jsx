@@ -98,8 +98,8 @@ const SuperAdmin = () => {
   const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState(null);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
+  const loadAll = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [statsRes, employeesRes, historyRes] = await Promise.all([
@@ -117,7 +117,12 @@ const SuperAdmin = () => {
     }
   }, []);
 
-  useEffect(() => { loadAll(); }, [loadAll]);
+  useEffect(() => {
+    let stopped=false,timer;
+    const poll=async()=>{if(!document.hidden)await loadAll(true);if(!stopped)timer=setTimeout(poll,10000);};
+    loadAll().finally(()=>{if(!stopped)timer=setTimeout(poll,10000);});
+    return ()=>{stopped=true;clearTimeout(timer);};
+  }, [loadAll]);
 
   const overviewStats = [
     { label: 'Total Districts', value: stats.totalDistricts ?? 0, icon: <FiMapPin size={22} />, color: '#7b1113' },

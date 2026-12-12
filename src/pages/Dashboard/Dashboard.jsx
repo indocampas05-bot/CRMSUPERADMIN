@@ -43,7 +43,7 @@ const Dashboard = ({ onNavigate }) => {
 
   useEffect(() => {
     loadDashboard();
-    const timer = setInterval(() => loadDashboard(true), 30000);
+    const timer = setInterval(() => loadDashboard(true), 10000);
     return () => clearInterval(timer);
   }, [loadDashboard]);
 
