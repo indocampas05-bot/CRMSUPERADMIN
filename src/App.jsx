@@ -5,7 +5,11 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 import Dashboard from './pages/Dashboard/Dashboard';
+import FieldTeam from './pages/FieldTeam/FieldTeam';
+import TaskMaster from './pages/TaskMaster/TaskMaster';
 import Leads from './pages/Leads/Leads';
+import Pipeline from './pages/Pipeline/Pipeline';
+import { columns, pageId } from './pages/Pipeline/pipelineApi';
 import Clients from './pages/Clients/Clients';
 import Reports from './pages/Reports/Reports';
 import Followups from './pages/Followups/Followups';
@@ -48,13 +52,17 @@ const AppContent = () => {
   };
 
   const renderPage = () => {
+    const column = columns.find(c => pageId(c) === activePage);
+    if (column) return <Pipeline key={column} column={column} admin={true} onNavigate={handleNavigate} />;
     const pageMap = {
+      fieldteam: <FieldTeam admin={true} />,
+      taskmaster: <TaskMaster admin={true} />,
       dashboard:  <Dashboard />,
       callrecordings: isSuperAdmin ? <CallRecordings /> : <Dashboard />,
       leads:      <Leads onNavigate={handleNavigate} />,
       callpanel:  <CallPanel onNavigate={handleNavigate} navigationState={navigationState} />,
       clients:    <Clients />,
-      followups:  <Followups />,
+      followups:  <Pipeline followups admin={true} onNavigate={handleNavigate} />,
       quotations: <Quotations />,
       agreements: <Agreements />,
       reports:    <Reports />,
@@ -76,7 +84,7 @@ const AppContent = () => {
       categories: <Categories />,
       communication: <Communication />,
     };
-    return pageMap[activePage] || <Dashboard />;
+    return pageMap[activePage === "leads-all" ? "leads" : activePage] || <Dashboard />;
   };
 
   // If not authenticated, show login
@@ -85,7 +93,7 @@ const AppContent = () => {
   }
 
   return (
-    <MainLayout activePage={activePage} onNavigate={handleNavigate}>
+    <MainLayout activePage={activePage} onNavigate={handleNavigate} userRole={user?.role}>
       {renderPage()}
     </MainLayout>
   );

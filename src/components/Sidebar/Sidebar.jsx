@@ -1,6 +1,7 @@
 // src/components/Sidebar/Sidebar.jsx
 import React, { useState, useEffect } from 'react';
 import './Sidebar.css';
+import { columns, pageId } from '../../pages/Pipeline/pipelineApi';
 import logo from "../../assets/icons/logo.png";
 import {
   FiGrid,
@@ -26,9 +27,14 @@ import {
   FiInfo,
   FiLock,
   FiBriefcase,
+  FiClipboard,
 } from "react-icons/fi";
 import { FaCalendarAlt } from "react-icons/fa";
 
+const leadSubItems = [
+  { icon: <FiUserPlus />, label: "All Leads", id: "leads-all" },
+  ...columns.map(label => ({ icon: <FiFileText />, label, id: pageId(label) })),
+];
 // Admin (Employee) Menu Items with Sub-Menus
 const adminMenuItems = [
   { 
@@ -39,13 +45,19 @@ const adminMenuItems = [
   { 
     icon: <FiUser />, 
     label: "Telecallers", 
+
+
+
+    
     id: "telecallers",
   },
   { 
     icon: <FiUserPlus />, 
     label: "Leads", 
-    id: "leads",
+    id: "leads", isParent: true, subItems: leadSubItems,
   },
+  {icon: <FiRefreshCw />,label:"Follow-ups",id:"followups"},
+  {icon: <FiCalendar />,label:"Calendar",id:"calendar"},
   { 
     icon: <FiFileText />, 
     label: "Quotations", 
@@ -116,47 +128,80 @@ const adminMenuItems = [
    //   { icon: <FiInfo />, label: "About", id: "settings-about" },
   //  ]
  // },
+  { icon: <FiUsers />, label: "Field Team", id: "fieldteam" },
+  { icon: <FiClipboard />, label: "Task Master", id: "taskmaster" },
 ];
 
 // Super Admin Menu Items with Sub-Menus
 const superAdminMenuItems = [
-  { icon: <FiMessageSquare />, label: "Communication", id: "communication" },
-  { icon: <FiPhone />, label: "Call Recordings", id: "callrecordings" },
-  { 
-    icon: <FiShield />, 
-    label: "Super Admin Dashboard", 
+ 
+   { 
+    icon: <FiGrid />, 
+    label: "Dashboard", 
     id: "dashboard",
   },
   { 
     icon: <FiUser />, 
-    label: "Manage Employees", 
+    label: "Telecallers", 
+
+
+
+    
     id: "telecallers",
   },
   { 
     icon: <FiUserPlus />, 
-    label: "All Leads", 
-    id: "leads",
+    label: "Leads", 
+    id: "leads", isParent: true, subItems: leadSubItems,
+  },
+  {icon: <FiRefreshCw />,label:"Follow-ups",id:"followups"},
+  {icon: <FiCalendar />,label:"Calendar",id:"calendar"},
+  { 
+    icon: <FiFileText />, 
+    label: "Quotations", 
+    id: "quotations",
+  },
+  { 
+    icon: <FiFile />, 
+    label: "Agreements", 
+    id: "agreements",
+  },
+  { 
+    icon: <FiCreditCard />, 
+    label: "Payments", 
+    id: "payment",
+  },
+
+
+
+   {
+  id: 'attendance',
+  label: 'Attendance',
+  icon: <FiCalendar />,
+},
+  {
+  id: 'leavePermissions',
+  label: 'Leave & Permissions',
+  icon: <FaCalendarAlt />,
+},
+ // { 
+   // icon: <FiCategory />, 
+    //label: "Categories", 
+    //id: "categories",
+  //},
+  { 
+    icon: <FiMessageSquare />, 
+    label: "Communication", 
+    id: "communication",
   },
   { 
     icon: <FiBarChart2 />, 
     label: "Reports", 
     id: "reports",
   },
-  { 
-    icon: <FiSettings />, 
-    label: "Settings", 
-    id: "settings",
-    isParent: true,
-    subItems: [
-      { icon: <FiBriefcase />, label: "Company Profile", id: "settings-profile" },
-      { icon: <FiUsers />, label: "User Management", id: "settings-users" },
-      { icon: <FiLock />, label: "Security", id: "settings-security" },
-      { icon: <FiBell />, label: "Notifications", id: "settings-notifications" },
-      { icon: <FiPhone />, label: "Call Settings", id: "settings-calls" },
-      { icon: <FiFileText />, label: "Quotation Settings", id: "settings-quotations" },
-      { icon: <FiInfo />, label: "About", id: "settings-about" },
-    ]
-  },
+
+   { icon: <FiUsers />, label: "Field Team", id: "fieldteam" },
+  { icon: <FiClipboard />, label: "Task Master", id: "taskmaster" },
 ];
 
 const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
@@ -164,7 +209,7 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
 
   // Determine which menu to show based on role
   const isSuperAdmin = String(userRole || '').trim().toUpperCase().replace(/[ -]+/g, '_').replace(/^ROLE_/, '') === 'SUPER_ADMIN';
-  const menuItems = isSuperAdmin ? superAdminMenuItems : adminMenuItems;
+  const menuItems = isSuperAdmin ? [...superAdminMenuItems, ...adminMenuItems.filter(item=>!superAdminMenuItems.some(superItem=>superItem.id===item.id))] : adminMenuItems;
 
   // Find the settings menu item
   const settingsItem = menuItems.find(item => item.isParent);
@@ -188,7 +233,7 @@ const Sidebar = ({ activePage, onNavigate, collapsed, userRole }) => {
         }));
       } 
       // If we're on the settings parent page, also expand
-      else if (activePage === 'settings') {
+      else if ((activePage === 'settings' || activePage === 'leads')) {
         setExpandedMenus(prev => ({
           ...prev,
           [settingsItem.id]: true

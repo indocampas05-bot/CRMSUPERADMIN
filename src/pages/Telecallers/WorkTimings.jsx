@@ -1,55 +1,75 @@
 // src/pages/Telecallers/WorkTimings.jsx
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { workTimingService } from '../../services/workTimingService';
 import { FiClock, FiCoffee, FiSun, FiLock, FiUnlock, FiAlertCircle } from 'react-icons/fi';
 
-const WorkTimings = ({ workTimings, onSave }) => {
-  const [form, setForm] = useState(workTimings || {
-    shiftName: 'Morning Shift',
-    shiftStart: '09:00',
-    shiftEnd: '18:00',
-    graceTime: 15,
-    workingHours: 8,
-    enableLunch: true,
-    lunchStart: '13:00',
-    lunchEnd: '13:45',
-    enableTeaBreak: true,
-    morningTeaStart: '10:30',
-    morningTeaEnd: '10:45',
-    eveningTeaStart: '16:30',
-    eveningTeaEnd: '16:45',
-    lockDuringBreak: true,
-    showBreakTimer: true,
-    autoResume: true,
-  });
-
-  const handleSave = (e) => {
+const minute = time => { const [h,m] = time.split(':').map(Number); return h*60+m; };
+const istClock = ms => new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit',hourCycle:'h23'}).format(new Date(ms));
+const WorkTimings = ({ onSave }) => {
+  const [form,setForm]=useState(null);
+  const [meta,setMeta]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [clock,setClock]=useState(Date.now());
+  const live=useRef(true),pending=useRef(false),controller=useRef(null);
+  const load=useCallback(async()=>{
+    if(pending.current)return;
+    pending.current=true;setLoading(true);setError('');setNotice('');
+    const ctrl=new AbortController();controller.current=ctrl;
+    try{
+      const data=await workTimingService.get(ctrl.signal);
+      if(!live.current||ctrl.signal.aborted)return;
+      setMeta({...data,receivedAt:Date.now()});setForm({...data.schedule});
+    }catch(e){if(live.current&&!ctrl.signal.aborted){setError(e.message);setForm(null);setMeta(null);}}
+    finally{if(controller.current===ctrl){pending.current=false;if(live.current)setLoading(false);}}
+  },[]);
+  useEffect(()=>{
+    live.current=true;void load();
+    const timer=setInterval(()=>setClock(Date.now()),1000);
+    return ()=>{live.current=false;controller.current?.abort();controller.current=null;pending.current=false;clearInterval(timer);};
+  },[load]);
+  const handleSave=async e=>{
     e.preventDefault();
-    onSave(form);
-    alert('Work timings updated for all telecallers.');
+    if(pending.current||!form||!meta)return;
+    pending.current=true;setSaving(true);setError('');setNotice('');
+    const ctrl=new AbortController();controller.current=ctrl;
+    try{
+      const data=await workTimingService.save(form,meta.revision,ctrl.signal);
+      if(!live.current||ctrl.signal.aborted)return;
+      if(!data.configured||data.revision<=meta.revision)throw new Error('Backend did not confirm the saved revision. Reload before retrying.');
+      setForm({...data.schedule});setMeta({...data,receivedAt:Date.now()});
+      setNotice('Work timings saved to the backend for all telecallers.');
+      onSave?.(data.schedule);
+    }catch(e){if(live.current&&!ctrl.signal.aborted)setError(e.message);}
+    finally{if(controller.current===ctrl){pending.current=false;if(live.current)setSaving(false);}}
   };
-
-  // Helper function to check if a break is currently active
-  const isBreakActive = (startTime, endTime) => {
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    
-    const [startHours, startMinutes] = startTime.split(':').map(Number);
-    const [endHours, endMinutes] = endTime.split(':').map(Number);
-    
-    const startTotal = startHours * 60 + startMinutes;
-    const endTotal = endHours * 60 + endMinutes;
-    
-    return currentMinutes >= startTotal && currentMinutes <= endTotal;
+  const serverClock=meta?meta.serverNow+Math.max(0,clock-meta.receivedAt):clock;
+  const isBreakActive=(startTime,endTime)=>{
+    if(!startTime||!endTime)return false;
+    const current=minute(istClock(serverClock)),start=minute(startTime),end=minute(endTime);
+    return end>start?(current>=start&&current<end):end<start?(current>=start||current<end):false;
   };
+  if(loading||!form||!meta)return <div className="tc-section">
+    <h3 className="tc-section-title">Work Timings & Break Management</h3>
+    <p role="status">{loading?'Loading saved backend schedule…':error||'No server schedule available.'}</p>
+    {!loading&&<button type="button" className="primary-btn" onClick={load}>Retry</button>}
+  </div>;
 
   return (
     <div className="tc-section">
       <div className="tc-section-header">
         <h3 className="tc-section-title">⏰ Work Timings & Break Management</h3>
-        <p className="tc-section-hint">Configure shift hours, lunch breaks, tea breaks, and dashboard lock policies for all telecallers.</p>
+        <p className="tc-section-hint">Shared backend schedule for all telecallers · Asia/Kolkata (IST). Current and future telecallers read this same configuration.</p>
+        <p className="tc-section-hint">{meta.configured?'Saved revision '+meta.revision+' · '+new Date(meta.updatedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not configured yet · showing original defaults; save to publish.'}</p>
+        {notice&&<p role="status" style={{color:'#157347',fontWeight:600}}>{notice}</p>}
+        {error&&<p role="alert" style={{color:'#a51e27',fontWeight:600}}>{error}</p>}
+        <button type="button" className="primary-btn" onClick={load} disabled={saving}>Reload saved schedule</button>
       </div>
 
       <form className="tc-work-timing-form" onSubmit={handleSave}>
+        <fieldset disabled={saving} style={{border:0,padding:0,margin:0,minWidth:0,display:'flex',flexDirection:'column',gap:24}}>
         {/* Shift Details */}
         <div className="timing-section">
           <div className="timing-section-header">
@@ -151,9 +171,8 @@ const WorkTimings = ({ workTimings, onSave }) => {
                 type="text" 
                 value={(() => {
                   if (!form.enableLunch) return 'Disabled';
-                  const start = new Date(`2000-01-01T${form.lunchStart}:00`);
-                  const end = new Date(`2000-01-01T${form.lunchEnd}:00`);
-                  const diff = (end - start) / 60000;
+                  if(!form.lunchStart||!form.lunchEnd)return '—';
+                  const diff = (minute(form.lunchEnd)-minute(form.lunchStart)+1440)%1440;
                   const hours = Math.floor(diff / 60);
                   const minutes = diff % 60;
                   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
@@ -264,15 +283,8 @@ const WorkTimings = ({ workTimings, onSave }) => {
             <div className="lock-policy-preview">
               <FiAlertCircle className="preview-icon" />
               <div className="preview-content">
-                <strong>When dashboard is locked during breaks:</strong>
-                <ul>
-                  <li>✓ Telecallers cannot access Leads</li>
-                  <li>✓ Calling features are disabled</li>
-                  <li>✓ Auto-dialer is paused</li>
-                  <li>✓ Follow-ups cannot be updated</li>
-                  <li>✓ Quotations and Payments are blocked</li>
-                  <li>✗ Only Logout and Profile are accessible</li>
-                </ul>
+                <strong>Dashboard policy preferences</strong>
+                <p>Lock and auto-resume preferences are saved with the shared schedule. This update displays scheduled breaks and the configured countdown in the telecaller dashboard. Dashboard lock and automatic-resume enforcement are not enabled by this settings update; ongoing calls and existing attendance/late rules remain unchanged.</p>
               </div>
             </div>
           )}
@@ -282,7 +294,7 @@ const WorkTimings = ({ workTimings, onSave }) => {
         <div className="timing-section break-preview">
           <div className="timing-section-header">
             <FiClock className="section-icon" />
-            <h4>Today's Break Schedule</h4>
+            <h4>Schedule preview (IST)</h4>
           </div>
           <div className="break-schedule">
             {form.enableLunch && (
@@ -315,11 +327,14 @@ const WorkTimings = ({ workTimings, onSave }) => {
           </div>
         </div>
 
+        {notice&&<p role="status" style={{color:'#157347',fontWeight:600}}>{notice}</p>}
+        {error&&<p role="alert" style={{color:'#a51e27',fontWeight:600}}>{error}</p>}
         <div className="modal-footer">
-          <button type="submit" className="primary-btn">
-            Save Work Timings
+          <button type="submit" className="primary-btn" disabled={saving}>
+            {saving?'Saving to backend…':'Save Work Timings'}
           </button>
         </div>
+        </fieldset>
       </form>
 
       <style>{`

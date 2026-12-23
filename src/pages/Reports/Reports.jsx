@@ -1,3 +1,4 @@
+import { ConversionReport } from '../Pipeline/Pipeline';
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart,
@@ -466,7 +467,7 @@ const ReportView = ({ admin = true }) => {
             className="rp-select"
             value={period}
             onChange={(e) =>
-              setPeriod(e.target.value)
+              (setPeriod(e.target.value),setFrom(""),setTo(""))
             }
           >
             {PERIODS.map((item) => (
@@ -478,6 +479,17 @@ const ReportView = ({ admin = true }) => {
               </option>
             ))}
           </select>
+
+          <label style={{display:"grid",gap:3,fontSize:12}}>Custom month
+            <input type="month" className="rp-select" max={todayStr.slice(0,7)} value={from?.slice(0,7)||""} onChange={e=>{
+              const value=e.target.value;
+              if(!value){setFrom("");setTo("");return;}
+              const [y,m]=value.split("-").map(Number);
+              const last=new Date(y,m,0).getDate();
+              setFrom(value+"-01");
+              setTo(value===todayStr.slice(0,7)?todayStr:value+"-"+String(last).padStart(2,"0"));
+            }}/>
+          </label>
 
           <input
             type="date"
@@ -551,6 +563,8 @@ const ReportView = ({ admin = true }) => {
       {/* ============================================
           SUPER ADMIN TELECALLER COMPARISON CHART
       ============================================ */}
+      <ConversionReport period={period} from={from} to={to} employee={selectedUsername} admin={true} />
+
       {admin &&
         !selectedUsername &&
         telecallerPerformanceData.length > 0 && (

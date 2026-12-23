@@ -489,7 +489,7 @@ const OutcomeModal = ({ lead, onClose, onSave }) => {
           <div className="form-group">
             <label>Call Outcome</label>
             <select value={outcome} onChange={e=>setOutcome(e.target.value)}>
-              {['Interested', 'Not Interested', 'Call Back', 'No Answer', 'Converted', 'In Progress'].map(o => (
+              {['Answering','Not Answering','Interested','Not Interested','Demo','Quotation','Agreement','Payment','Client','Call Back','No Answer','Converted','In Progress'].map(o => (
                 <option key={o} value={o}>{o}</option>
               ))}
             </select>
@@ -550,7 +550,7 @@ const OutcomeModal = ({ lead, onClose, onSave }) => {
   );
 };
 
-const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://crmbackend-5d2o.onrender.com' }) => {
+const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://stood-rental-vigorous.ngrok-free.dev' }) => {
   const [queue, setQueue] = useState(INITIAL_QUEUE);
   const [activeLead, setActiveLead] = useState(INITIAL_QUEUE[0]);
   const [callState, setCallState] = useState('idle');
@@ -1402,7 +1402,7 @@ const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://crmback
             <div className="disp-section">
               <label className="disp-label">Call Outcome</label>
               <select className="disp-select" value={outcome} onChange={e=>setOutcome(e.target.value)}>
-                {['Interested','Not Interested','Call Back','No Answer','Converted','In Progress'].map(o=><option key={o}>{o}</option>)}
+                {['Answering','Not Answering','Interested','Not Interested','Demo','Quotation','Agreement','Payment','Client','Call Back','No Answer','Converted','In Progress'].map(o=><option key={o}>{o}</option>)}
               </select>
             </div>
             <div className="disp-section">

@@ -1,6 +1,6 @@
 // src/services/callStatsService.js
 // Company-wide call numbers for any period or date (Indian time, decided by the server).
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://crmbackend-5d2o.onrender.com/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
 
 const query = (filter) => {
   const p = new URLSearchParams();

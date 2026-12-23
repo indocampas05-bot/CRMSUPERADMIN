@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://crmbackend-5d2o.onrender.com/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
 const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
   const headers = {
@@ -54,19 +54,19 @@ export const api = {
   },
 
   create: (data) =>
-    request('/calendar/events', {
+    request('/calendar', {
       method: 'POST',
-      body: data,
+      body: JSON.stringify(data),
     }),
 
   update: (id, data) =>
-    request(`/calendar/events/${id}`, {
+    request(`/calendar/${id}`, {
       method: 'PUT',
-      body: data,
+      body: JSON.stringify(data),
     }),
 
   remove: (id) =>
-    request(`/calendar/events/${id}`, {
+    request(`/calendar/${id}`, {
       method: 'DELETE',
     }),
 
