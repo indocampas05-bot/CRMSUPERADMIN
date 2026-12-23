@@ -3,7 +3,7 @@
 
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 
 const authHeaders = (extra = {}) => {
   const token = localStorage.getItem('token');

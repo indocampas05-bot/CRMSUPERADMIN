@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       "/api": {
         target:
-          "https://stood-rental-vigorous.ngrok-free.dev",
+          "https://api.indocrm.tech",
         changeOrigin: true,
         secure: false,
         headers: {

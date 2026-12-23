@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './CallRecordings.css';
-const BASE = (import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api').replace(/\/+$/, '');
+const BASE = (import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api').replace(/\/+$/, '');
 async function api(path, signal) {
   const token = localStorage.getItem('token');
   if (!token) throw new Error('Please log in.');

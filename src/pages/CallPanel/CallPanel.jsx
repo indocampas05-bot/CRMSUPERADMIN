@@ -550,7 +550,7 @@ const OutcomeModal = ({ lead, onClose, onSave }) => {
   );
 };
 
-const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://stood-rental-vigorous.ngrok-free.dev' }) => {
+const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://api.indocrm.tech' }) => {
   const [queue, setQueue] = useState(INITIAL_QUEUE);
   const [activeLead, setActiveLead] = useState(INITIAL_QUEUE[0]);
   const [callState, setCallState] = useState('idle');

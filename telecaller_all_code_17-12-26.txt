@@ -1,5 +1,5 @@
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\.env =====
-VITE_API_BASE=https://stood-rental-vigorous.ngrok-free.dev/api
+VITE_API_BASE=https://api.indocrm.tech/api
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\.gitignore =====
 
@@ -3130,7 +3130,7 @@ export default defineConfig({
     proxy: {
       "/api": {
         target:
-          "https://stood-rental-vigorous.ngrok-free.dev",
+          "https://api.indocrm.tech",
         changeOrigin: true,
         secure: false,
         headers: {
@@ -9134,7 +9134,7 @@ const OutcomeModal = ({ lead, onClose, onSave }) => {
   );
 };
 
-const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://stood-rental-vigorous.ngrok-free.dev' }) => {
+const CallPanel = ({ onNavigate, isMobile = false, backendUrl = 'https://api.indocrm.tech' }) => {
   const [queue, setQueue] = useState(INITIAL_QUEUE);
   const [activeLead, setActiveLead] = useState(INITIAL_QUEUE[0]);
   const [callState, setCallState] = useState('idle');
@@ -10075,7 +10075,7 @@ export default CallPanel;
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\pages\CallRecordings\CallRecordings.jsx =====
 import React, {useEffect, useRef, useState} from 'react';
 import './CallRecordings.css';
-const BASE = (import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api').replace(/\/+$/, '');
+const BASE = (import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api').replace(/\/+$/, '');
 async function api(path, signal) {
   const token = localStorage.getItem('token');
   if (!token) throw new Error('Please log in.');
@@ -25253,7 +25253,7 @@ export default WorkTimings;
 
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 
 const getToken = () => localStorage.getItem('token');
 
@@ -25353,7 +25353,7 @@ export default agreementAdminService;
 
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 
 const authHeaders = (extra = {}) => {
   const token = localStorage.getItem('token');
@@ -25411,7 +25411,7 @@ export default agreementCategoryService;
 
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 
 const REQUEST_TIMEOUT = 30000;
 
@@ -25843,7 +25843,7 @@ export const agreementService = {
 export default agreementService;
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\api.js =====
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
   const headers = {
@@ -25922,7 +25922,7 @@ export const api = {
 export default api;
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\attendanceAdminService.js =====
-const API_BASE=import.meta.env.VITE_API_BASE||'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE=import.meta.env.VITE_API_BASE||'https://api.indocrm.tech/api';
 const request=async(endpoint,options={})=>{const token=localStorage.getItem('token');const headers={'Content-Type':'application/json','ngrok-skip-browser-warning':'true',...(options.headers||{})};if(token)headers.Authorization=`Bearer ${token}`;const r=await fetch(`${API_BASE}${endpoint}`,{...options,headers});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||e.error||`API error: ${r.status}`)}return r.status===204?null:r.json()};
 export default {list:(date)=>request(`/attendance/admin?date=${encodeURIComponent(date)}`),detail:id=>request(`/attendance/admin/${id}`),update:(id,data)=>request(`/attendance/admin/${id}`,{method:'PUT',body:JSON.stringify(data)}),sessions:id=>request(`/attendance/admin/${id}/sessions`),audits:id=>request(`/attendance/admin/${id}/audits`)};
 
@@ -25942,7 +25942,7 @@ export default calendarService;
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\callStatsService.js =====
 // src/services/callStatsService.js
 // Company-wide call numbers for any period or date (Indian time, decided by the server).
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 
 const query = (filter) => {
   const p = new URLSearchParams();
@@ -25977,7 +25977,7 @@ export default callStatsService;
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\communicationService.js =====
 const API_BASE = (
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api'
+  'https://api.indocrm.tech/api'
 ).replace(/\/+$/, '');
 
 const BASE =
@@ -26246,7 +26246,7 @@ export default communicationService;
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\dashboardService.js =====
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  "https://stood-rental-vigorous.ngrok-free.dev/api";
+  "https://api.indocrm.tech/api";
 
 async function request(path) {
   const token = localStorage.getItem("token");
@@ -26282,7 +26282,7 @@ export const dashboardService = {
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\invoiceAssetService.js =====
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 
 const headers = () => {
   const token = localStorage.getItem('token');
@@ -26339,7 +26339,7 @@ export default {
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\leadService.js =====
 // E:\crm-app(telecallers)\crm-app(telecallers)\crm-app\src\services\leadService.js
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const getToken = () => localStorage.getItem('token');
 const apiCall = async (endpoint, options = {}) => {
   const token = getToken();
@@ -26447,7 +26447,7 @@ export default leadService;
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\leavePermissionAdminService.js =====
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  'https://stood-rental-vigorous.ngrok-free.dev/api';
+  'https://api.indocrm.tech/api';
 const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');
   const headers = {
@@ -26589,7 +26589,7 @@ export default {
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\paymentAdminService.js =====
 // src/services/paymentAdminService.js
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const getToken = () => localStorage.getItem('token');
 const authHeaders = (extra = {}) => {
   const token = getToken();
@@ -26666,7 +26666,7 @@ export default paymentService;
 // Super Admin visibility + approve/reject actions over every telecaller's
 // quotations. Mirrors the request/error-handling conventions already used
 // in leadService.js / superAdminService.js.
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const getToken = () => localStorage.getItem('token');
 const authHeaders = (extra = {}) => {
   const token = getToken();
@@ -26745,7 +26745,7 @@ export const quotationAdminService = {
 export default quotationAdminService;
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\quotationService.js =====
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const getToken = () => localStorage.getItem('token');
 const authHeaders = (extra = {}) => {
   const token = getToken();
@@ -26850,7 +26850,7 @@ export const reportService = {
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\superAdminService.js =====
 // src/services/superAdminService.js
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const SUPER_ADMIN_API = `${API_BASE}/super-admin`;
 const getToken = () => localStorage.getItem('token');
 const request = async (endpoint, options = {}) => {
@@ -26935,7 +26935,7 @@ export const superAdminService = {
 
 ===== C:\IndoCampas\CRM Main(Updated)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app (superadmin)\crm-app\src\services\telecallerService.js =====
 // src/services/telecallerService.js
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://stood-rental-vigorous.ngrok-free.dev/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.indocrm.tech/api';
 const getToken = () => localStorage.getItem('token');
 const request = async (endpoint, options = {}) => {
   const token = getToken();
